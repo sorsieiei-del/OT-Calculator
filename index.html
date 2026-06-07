@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OT Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --hint: #555;
+    --c15: #60a5fa;
+    --c20: #4ade80;
+    --c30: #f97316;
+    --c15bg: rgba(96,165,250,0.08);
+    --c20bg: rgba(74,222,128,0.08);
+    --c30bg: rgba(249,115,22,0.08);
+    --c15border: rgba(96,165,250,0.25);
+    --c20border: rgba(74,222,128,0.25);
+    --c30border: rgba(249,115,22,0.25);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+  .page { max-width: 900px; margin: 0 auto; }
+
+  header { margin-bottom: 2.5rem; }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #60a5fa 0%, #4ade80 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500; font-size: 13px; color: #000;
+  }
+  h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.3px; }
+  .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .wage-bar {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .wage-bar label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .wage-bar input {
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px; font-weight: 500;
+    padding: 6px 12px;
+    width: 130px; text-align: right;
+    outline: none;
+  }
+  .wage-bar input:focus { border-color: var(--c15); }
+  .wage-bar .per { font-size: 13px; color: var(--muted); }
+
+  .cols { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 1.5rem; }
+  @media(max-width:600px){ .cols{ grid-template-columns:1fr; } }
+
+  .col-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: border-color .2s;
+  }
+  .col-card.c0 { border: 0.5px solid var(--c15border); }
+  .col-card.c1 { border: 0.5px solid var(--c20border); }
+  .col-card.c2 { border: 0.5px solid var(--c30border); }
+
+  .col-head { padding: 14px 14px 10px; border-bottom: 0.5px solid var(--border); }
+  .col-head .mult {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 24px; font-weight: 500;
+    line-height: 1;
+  }
+  .c0 .mult { color: var(--c15); }
+  .c1 .mult { color: var(--c20); }
+  .c2 .mult { color: var(--c30); }
+  .col-head .day-type { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .col-input {
+    display: flex; gap: 6px; padding: 10px 10px;
+    border-bottom: 0.5px solid var(--border);
+    align-items: center;
+  }
+  .col-input input {
+    flex: 1; min-width: 0;
+    background: var(--surface2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    padding: 6px 10px; text-align: center;
+    outline: none;
+  }
+  .col-input input:focus { border-color: inherit; }
+  .c0 .col-input input:focus { border-color: var(--c15); }
+  .c1 .col-input input:focus { border-color: var(--c20); }
+  .c2 .col-input input:focus { border-color: var(--c30); }
+
+  .add-btn {
+    height: 36px; padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    transition: background .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .c0 .add-btn:hover { background: var(--c15bg); border-color: var(--c15border); color: var(--c15); }
+  .c1 .add-btn:hover { background: var(--c20bg); border-color: var(--c20border); color: var(--c20); }
+  .c2 .add-btn:hover { background: var(--c30bg); border-color: var(--c30border); color: var(--c30); }
+  .add-btn:active { transform: scale(.97); }
+  .add-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .entries { flex: 1; }
+  .empty-hint {
+    padding: 20px 14px; text-align: center;
+    font-size: 12px; color: var(--hint);
+    line-height: 1.6;
+  }
+  .entry-row {
+    display: flex; align-items: center;
+    padding: 8px 12px;
+    border-bottom: 0.5px solid var(--border);
+    gap: 8px;
+    animation: fadeIn .15s ease;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+  .entry-row:last-child { border-bottom: none; }
+  .entry-h { font-size: 13px; color: var(--muted); flex: 1; }
+  .entry-eq { font-size: 11px; color: var(--hint); }
+  .entry-v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 500;
+    color: var(--text);
+  }
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--hint); padding: 3px 5px;
+    border-radius: 6px; font-size: 16px; line-height: 1;
+    transition: background .15s, color .15s;
+  }
+  .del-btn:hover { background: rgba(239,68,68,0.12); color: #f87171; }
+
+  .col-foot {
+    padding: 10px 14px;
+    border-top: 0.5px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .col-foot .foot-label { font-size: 11px; color: var(--hint); }
+  .col-foot .foot-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px; font-weight: 500;
+  }
+  .c0 .foot-val { color: var(--c15); }
+  .c1 .foot-val { color: var(--c20); }
+  .c2 .foot-val { color: var(--c30); }
+
+  .summary {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: repeat(3,1fr) auto;
+    gap: 16px; align-items: center;
+  }
+  @media(max-width:600px){ .summary{ grid-template-columns:1fr 1fr; } }
+  .sum-item .s-label { font-size: 11px; color: var(--hint); margin-bottom: 4px; }
+  .sum-item .s-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px; font-weight: 500;
+  }
+  .sum-item.c0 .s-val { color: var(--c15); }
+  .sum-item.c1 .s-val { color: var(--c20); }
+  .sum-item.c2 .s-val { color: var(--c30); }
+
+  .sum-grand { text-align: right; }
+  .sum-grand .g-label { font-size: 11px; color: var(--hint); margin-bottom: 4px; }
+  .sum-grand .g-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px; font-weight: 500;
+    background: linear-gradient(90deg, #60a5fa, #4ade80);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  @media(max-width:600px){
+    .sum-grand { grid-column: span 2; text-align: left; }
+  }
+
+  .clear-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 1rem;
+    background: none; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--muted); font-family: inherit;
+    font-size: 12px; padding: 6px 12px; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .clear-btn:hover { border-color: #f87171; color: #f87171; }
+
+  footer { margin-top: 3rem; text-align: center; font-size: 11px; color: var(--hint); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">OT</div>
+      <h1>OT Calculator</h1>
+    </div>
+    <p class="subtitle">คำนวณค่าโอทีแยกตามประเภทวัน — เพิ่มรายการได้ไม่จำกัด</p>
+  </header>
+
+  <div class="wage-bar">
+    <label>ค่าจ้างต่อชั่วโมง</label>
+    <input type="number" id="wage" value="62.5" min="0" step="0.01" oninput="render()">
+    <span class="per">บาท / ชั่วโมง</span>
+  </div>
+
+  <div class="cols" id="cols">
+    <!-- generated by JS -->
+  </div>
+
+  <div class="summary">
+    <div class="sum-item c0">
+      <div class="s-label">ชม.換算 ×1.5</div>
+      <div class="s-val" id="eq0">0.00 ชม.</div>
+    </div>
+    <div class="sum-item c1">
+      <div class="s-label">ชม.換算 ×2</div>
+      <div class="s-val" id="eq1">0.00 ชม.</div>
+    </div>
+    <div class="sum-item c2">
+      <div class="s-label">ชม.換算 ×3</div>
+      <div class="s-val" id="eq2">0.00 ชม.</div>
+    </div>
+    <div class="sum-grand">
+      <div class="g-label">รวมค่าโอทีทั้งหมด</div>
+      <div class="g-val" id="grand">฿0.00</div>
+    </div>
+  </div>
+
+  <button class="clear-btn" onclick="clearAll()">
+    <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+    ล้างทั้งหมด
+  </button>
+
+</div>
+
+<footer>OT Calculator — เปิดใช้งานได้ในทุกเบราว์เซอร์ ไม่มีการส่งข้อมูลออกไปไหน</footer>
+
+<script>
+const COLS = [
+  { mult: 1.5, label: '× 1.5', type: 'OT วันทำงานปกติ', cls: 'c0' },
+  { mult: 2,   label: '× 2',   type: 'OT วันหยุด',       cls: 'c1' },
+  { mult: 3,   label: '× 3',   type: 'OT วันหยุดพิเศษ',  cls: 'c2' },
+];
+const data = [[], [], []];
+
+function fmt(n){ return n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtH(n){ return (Math.round(n*100)/100).toFixed(2); }
+
+function buildCols(){
+  const wrap = document.getElementById('cols');
+  wrap.innerHTML = COLS.map((c,i) => `
+    <div class="col-card ${c.cls}" id="card${i}">
+      <div class="col-head">
+        <div class="mult">${c.label}</div>
+        <div class="day-type">${c.type}</div>
+      </div>
+      <div class="col-input">
+        <input type="number" id="inp${i}" min="0.5" step="0.5" placeholder="จำนวนชั่วโมง"
+               onkeydown="if(event.key==='Enter')add(${i})">
+        <button class="add-btn" onclick="add(${i})">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+      <div class="entries" id="list${i}"></div>
+      <div class="col-foot">
+        <span class="foot-label">subtotal</span>
+        <span class="foot-val" id="sub${i}">฿ —</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function add(col){
+  const inp = document.getElementById('inp'+col);
+  const h = parseFloat(inp.value);
+  if(!h || h<=0){ inp.focus(); inp.style.borderColor='#f87171'; setTimeout(()=>inp.style.borderColor='',600); return; }
+  data[col].push(h);
+  inp.value='';
+  inp.focus();
+  render();
+}
+
+function remove(col,i){
+  data[col].splice(i,1);
+  render();
+}
+
+function clearAll(){
+  if(!confirm('ล้างรายการทั้งหมด?')) return;
+  data[0].length=0; data[1].length=0; data[2].length=0;
+  render();
+}
+
+function render(){
+  const wage = parseFloat(document.getElementById('wage').value)||0;
+  let grand = 0;
+  data.forEach((entries,col)=>{
+    const mult = COLS[col].mult;
+    const list = document.getElementById('list'+col);
+    if(entries.length===0){
+      list.innerHTML=`<div class="empty-hint">กด Add หรือ Enter<br>เพื่อเพิ่มรายการ</div>`;
+      document.getElementById('sub'+col).textContent='฿ —';
+      document.getElementById('eq'+col).textContent='0.00 ชม.';
+      return;
+    }
+    let html='', total=0, totalH=0;
+    entries.forEach((h,i)=>{
+      const eqH = h*mult;
+      const val = eqH*wage;
+      total+=val; totalH+=eqH;
+      html+=`<div class="entry-row">
+        <span class="entry-h">${fmtH(h)} ชม.</span>
+        <span class="entry-eq">→ ${fmtH(eqH)} ชม.</span>
+        <span class="entry-v">฿${fmt(val)}</span>
+        <button class="del-btn" onclick="remove(${col},${i})" title="ลบ">×</button>
+      </div>`;
+    });
+    list.innerHTML=html;
+    grand+=total;
+    document.getElementById('sub'+col).textContent='฿'+fmt(total);
+    document.getElementById('eq'+col).textContent=fmtH(totalH)+' ชม.';
+  });
+  document.getElementById('grand').textContent='฿'+fmt(grand);
+}
+
+buildCols();
+render();
+</script>
+</body>
+</html>
